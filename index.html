@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articles et Tendance | Boutique de Mode en Ligne</title>
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --accent: #c59b27;
+            --accent-hover: #a8821d;
+            --bg-light: #f8f7f4;
+            --white: #ffffff;
+            --whatsapp: #25D366;
+            --whatsapp-hover: #1ebe5d;
+            --border: #e5e5e5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--primary); line-height: 1.6; }
+        header { background-color: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .logo span { color: var(--accent); }
+        .search-bar { flex: 1; max-width: 400px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px 15px; border: 1px solid var(--border); border-radius: 25px; outline: none; font-size: 0.95rem; }
+        .cart-btn { background-color: var(--primary); color: var(--white); border: none; padding: 10px 18px; border-radius: 25px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .cart-count { background-color: var(--accent); color: var(--white); padding: 2px 8px; border-radius: 50%; font-size: 0.85rem; }
+        .hero { background: linear-gradient(rgba(26, 26, 26, 0.72), rgba(26, 26, 26, 0.72)), url('https://unsplash.com') center/cover; color: var(--white); text-align: center; padding: 70px 20px; }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 12px; font-weight: 800; }
+        .hero p { font-size: 1.05rem; max-width: 600px; margin: 0 auto 22px; color: #e0e0e0; }
+        .btn-cta { background-color: var(--accent); color: var(--white); padding: 12px 28px; text-decoration: none; border-radius: 30px; font-weight: 700; display: inline-block; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+        .filter-btn { background-color: var(--white); border: 1px solid var(--border); padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600; color: var(--primary); }
+        .filter-btn.active { background-color: var(--primary); color: var(--white); border-color: var(--primary); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+        .product-card { background-color: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; flex-direction: column; }
+        .product-img { width: 100%; height: 240px; object-fit: cover; background-color: #eee; }
+        .product-info { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-cat { font-size: 0.75rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+        .product-title { font-size: 1.05rem; font-weight: 700; margin: 5px 0; }
+        .product-price { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
+        .size-select { width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 6px; background-color: var(--bg-light); }
+        .add-btn { width: 100%; background-color: var(--primary); color: var(--white); border: none; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 200; }
+        .cart-drawer { position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px; height: 100vh; background-color: var(--white); z-index: 300; transition: right 0.3s ease; display: flex; flex-direction: column; }
+        .cart-drawer.open { right: 0; }
+        .cart-header { padding: 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 18px; }
+        .cart-item { display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .cart-item-details { flex: 1; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+        .qty-btn { width: 26px; height: 26px; border: 1px solid var(--border); background: var(--bg-light); border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .cart-footer { padding: 18px; border-top: 1px solid var(--border); background-color: var(--bg-light); }
+        .customer-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 6px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 12px 0; }
+        .whatsapp-btn { width: 100%; background-color: var(--whatsapp); color: var(--white); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        .admin-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--white); padding: 22px; border-radius: 12px; width: 90%; max-width: 420px; z-index: 400; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .admin-modal input, .admin-modal select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; }
+        footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 35px 20px 20px; margin-top: 50px; }
+        .contact-box { background-color: rgba(255, 255, 255, 0.08); max-width: 550px; margin: 18px auto; padding: 16px; border-radius: 10px; }
+        .contact-box h4 { color: var(--accent); margin-bottom: 8px; }
+        .contact-box p { margin: 6px 0; font-size: 0.95rem; }
+        .contact-box a { color: var(--white); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--accent); }
+        .footer-links { margin: 15px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .footer-links a { color: #ccc; text-decoration: none; }
+        .admin-trigger { background: none; border: none; color: #777; font-size: 0.8rem; cursor: pointer; margin-top: 15px; text-decoration: underline; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--primary); color: var(--white); padding: 10px 22px; border-radius: 25px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 500; }
+        .toast.show { opacity: 1; }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.7rem; }
+            .search-bar { order: 3; max-width: 100%; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">Articles <span>&</span> Tendance</a>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher un habit, pagne, chaussure...">
+            </div>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 Panier <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>L'Élégance à Votre Portée</h1>
+        <p>Découvrez notre sélection exclusive d'habits tendance, pagnes authentiques et chaussures de qualité.</p>
+        <a href="#catalogue" class="btn-cta">Découvrir la collection</a>
+    </section>
+
+    <main class="container" id="catalogue">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterProducts('Tous', this)">Tous</button>
+            <button class="filter-btn" onclick="filterProducts('Habits', this)">Habits</button>
+            <button class="filter-btn" onclick="filterProducts('Chaussures', this)">Chaussures</button>
+            <button class="filter-btn" onclick="filterProducts('Pagnes', this)">Pagnes</button>
+            <button class="filter-btn" onclick="filterProducts('Accessoires', this)">Accessoires</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
+
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Votre Panier</h3>
+            <button class="close-btn" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="customer-form">
+                <input type="text" id="custName" placeholder="Votre nom complet *" required>
+                <input type="tel" id="custPhone" placeholder="Votre numéro de téléphone *" required>
+                <input type="text" id="custAddress" placeholder="Quartier / Ville de livraison *" required>
+            </div>
+            <div class="total-row">
+                <span>Total :</span>
+                <span id="cartTotal">0 FCFA</span>
+            </div>
