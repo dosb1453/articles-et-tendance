@@ -13,10 +13,13 @@
             --white: #ffffff;
             --whatsapp: #25D366;
             --whatsapp-hover: #1ebe5d;
+            --danger: #d9534f;
             --border: #e5e5e5;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
         body { background-color: var(--bg-light); color: var(--primary); line-height: 1.6; }
+        
+        /* Header */
         header { background-color: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
         .nav-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
         .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
@@ -25,10 +28,14 @@
         .search-bar input { width: 100%; padding: 10px 15px; border: 1px solid var(--border); border-radius: 25px; outline: none; font-size: 0.95rem; }
         .cart-btn { background-color: var(--primary); color: var(--white); border: none; padding: 10px 18px; border-radius: 25px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
         .cart-count { background-color: var(--accent); color: var(--white); padding: 2px 8px; border-radius: 50%; font-size: 0.85rem; }
+        
+        /* Hero */
         .hero { background: linear-gradient(rgba(26, 26, 26, 0.72), rgba(26, 26, 26, 0.72)), url('https://unsplash.com') center/cover; color: var(--white); text-align: center; padding: 70px 20px; }
         .hero h1 { font-size: 2.2rem; margin-bottom: 12px; font-weight: 800; }
         .hero p { font-size: 1.05rem; max-width: 600px; margin: 0 auto 22px; color: #e0e0e0; }
         .btn-cta { background-color: var(--accent); color: var(--white); padding: 12px 28px; text-decoration: none; border-radius: 30px; font-weight: 700; display: inline-block; }
+        
+        /* Catalogue */
         .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
         .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
         .filter-btn { background-color: var(--white); border: 1px solid var(--border); padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600; color: var(--primary); }
@@ -42,6 +49,8 @@
         .product-price { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
         .size-select { width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 6px; background-color: var(--bg-light); }
         .add-btn { width: 100%; background-color: var(--primary); color: var(--white); border: none; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        
+        /* Panier & Overlays */
         .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 200; }
         .cart-drawer { position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px; height: 100vh; background-color: var(--white); z-index: 300; transition: right 0.3s ease; display: flex; flex-direction: column; }
         .cart-drawer.open { right: 0; }
@@ -57,13 +66,30 @@
         .customer-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 6px; }
         .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 12px 0; }
         .whatsapp-btn { width: 100%; background-color: var(--whatsapp); color: var(--white); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+
+        /* Modale Administrateur */
+        .admin-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 650px; max-height: 90vh; background: var(--white); border-radius: 12px; z-index: 400; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .admin-modal.open { display: flex; }
+        .admin-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .admin-form { display: grid; gap: 10px; background: var(--bg-light); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .admin-form input, .admin-form select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+        .admin-btn { background: var(--accent); color: var(--white); border: none; padding: 10px 15px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+        .admin-btn-secondary { background: var(--primary); color: var(--white); border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+        .admin-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border); gap: 10px; }
+        .admin-list-item img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; }
+        .btn-del { background: var(--danger); color: var(--white); border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+        .btn-edit { background: #337ab7; color: var(--white); border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; margin-right: 5px; }
+
+        /* Footer */
         footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 35px 20px 25px; margin-top: 50px; }
         .contact-box { background-color: rgba(255, 255, 255, 0.08); max-width: 550px; margin: 18px auto; padding: 16px; border-radius: 10px; }
         .contact-box h4 { color: var(--accent); margin-bottom: 8px; }
         .contact-box p { margin: 6px 0; font-size: 0.95rem; }
         .contact-box a { color: var(--white); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--accent); }
-        .footer-links { margin: 15px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
-        .footer-links a { color: #ccc; text-decoration: none; }
+        .footer-links { margin: 15px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .footer-links a, .admin-trigger { color: #ccc; text-decoration: none; background: none; border: none; font-size: 0.95rem; cursor: pointer; }
+        .admin-trigger:hover { color: var(--accent); }
+
         .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--primary); color: var(--white); padding: 10px 22px; border-radius: 25px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 500; }
         .toast.show { opacity: 1; }
         @media (max-width: 600px) {
@@ -94,43 +120,3 @@
     <main class="container" id="catalogue">
         <div class="filters">
             <button class="filter-btn active" onclick="filterProducts('Tous', this)">Tous</button>
-            <button class="filter-btn" onclick="filterProducts('Habits', this)">Habits</button>
-            <button class="filter-btn" onclick="filterProducts('Chaussures', this)">Chaussures</button>
-            <button class="filter-btn" onclick="filterProducts('Pagnes', this)">Pagnes</button>
-            <button class="filter-btn" onclick="filterProducts('Accessoires', this)">Accessoires</button>
-        </div>
-        <div class="products-grid" id="productsGrid"></div>
-    </main>
-
-    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
-
-    <aside class="cart-drawer" id="cartDrawer">
-        <div class="cart-header">
-            <h3>Votre Panier</h3>
-            <button class="close-btn" onclick="toggleCart()">×</button>
-        </div>
-        <div class="cart-items" id="cartItems"></div>
-        <div class="cart-footer">
-            <div class="customer-form">
-                <input type="text" id="custName" placeholder="Votre nom complet *" required>
-                <input type="tel" id="custPhone" placeholder="Votre numéro de téléphone *" required>
-                <input type="text" id="custAddress" placeholder="Quartier / Ville de livraison *" required>
-            </div>
-            <div class="total-row">
-                <span>Total :</span>
-                <span id="cartTotal">0 FCFA</span>
-            </div>
-            <button class="whatsapp-btn" onclick="orderViaWhatsApp()">💬 Commander sur WhatsApp</button>
-        </div>
-    </aside>
-
-    <div class="toast" id="toast">Article ajouté au panier !</div>
-
-    <footer id="contact">
-        <h3>Articles & Tendance</h3>
-        <p style="color:#bbb; margin-top:5px;">La mode chic et accessible livrée chez vous.</p>
-        <div class="contact-box">
-            <h4>📞 Service Client & Commandes</h4>
-            <p><strong>MTN (Appels & WhatsApp) :</strong> <a href="tel:+2290197227162">01 97 22 71 62</a> | <a href="https://wa.me" target="_blank">WhatsApp</a></p>
-            <p><strong>Celtis (Appels uniquement) :</strong> <a href="tel:+2290144354909">01 44 35 49 09</a></p>
-        </div>
