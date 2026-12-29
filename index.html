@@ -57,16 +57,13 @@
         .customer-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 6px; }
         .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 12px 0; }
         .whatsapp-btn { width: 100%; background-color: var(--whatsapp); color: var(--white); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-        .admin-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--white); padding: 22px; border-radius: 12px; width: 90%; max-width: 420px; z-index: 400; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .admin-modal input, .admin-modal select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; }
-        footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 35px 20px 20px; margin-top: 50px; }
+        footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 35px 20px 25px; margin-top: 50px; }
         .contact-box { background-color: rgba(255, 255, 255, 0.08); max-width: 550px; margin: 18px auto; padding: 16px; border-radius: 10px; }
         .contact-box h4 { color: var(--accent); margin-bottom: 8px; }
         .contact-box p { margin: 6px 0; font-size: 0.95rem; }
         .contact-box a { color: var(--white); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--accent); }
         .footer-links { margin: 15px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
         .footer-links a { color: #ccc; text-decoration: none; }
-        .admin-trigger { background: none; border: none; color: #777; font-size: 0.8rem; cursor: pointer; margin-top: 15px; text-decoration: underline; }
         .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--primary); color: var(--white); padding: 10px 22px; border-radius: 25px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 500; }
         .toast.show { opacity: 1; }
         @media (max-width: 600px) {
@@ -105,7 +102,7 @@
         <div class="products-grid" id="productsGrid"></div>
     </main>
 
-    <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
 
     <aside class="cart-drawer" id="cartDrawer">
         <div class="cart-header">
@@ -127,4 +124,13 @@
         </div>
     </aside>
 
-    <div class="admin-modal" id="adminModal">
+    <div class="toast" id="toast">Article ajouté au panier !</div>
+
+    <footer id="contact">
+        <h3>Articles & Tendance</h3>
+        <p style="color:#bbb; margin-top:5px;">La mode chic et accessible livrée chez vous.</p>
+        <div class="contact-box">
+            <h4>📞 Service Client & Commandes</h4>
+            <p><strong>MTN (Appels & WhatsApp) :</strong> <a href="tel:+2290197227162">01 97 22 71 62</a> | <a href="https://wa.me" target="_blank">WhatsApp</a></p>
+            <p><strong>Celtis (Appels uniquement) :</strong> <a href="tel:+2290144354909">01 44 35 49 09</a></p>
+        </div>
