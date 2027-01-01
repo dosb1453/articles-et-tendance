@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articles et Tendance | Boutique de Mode en Ligne</title>
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --accent: #c59b27;
+            --accent-hover: #a8821d;
+            --bg-light: #f8f7f4;
+            --white: #ffffff;
+            --whatsapp: #25D366;
+            --whatsapp-hover: #1ebe5d;
+            --danger: #d9534f;
+            --border: #e5e5e5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--primary); line-height: 1.6; }
+        
+        /* Header */
+        header { background-color: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .logo span { color: var(--accent); }
+        .search-bar { flex: 1; max-width: 400px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px 15px; border: 1px solid var(--border); border-radius: 25px; outline: none; font-size: 0.95rem; }
+        .cart-btn { background-color: var(--primary); color: var(--white); border: none; padding: 10px 18px; border-radius: 25px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .cart-count { background-color: var(--accent); color: var(--white); padding: 2px 8px; border-radius: 50%; font-size: 0.85rem; }
+        
+        /* Hero */
+        .hero { background: linear-gradient(rgba(26, 26, 26, 0.72), rgba(26, 26, 26, 0.72)), #2b2620; color: var(--white); text-align: center; padding: 70px 20px; }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 12px; font-weight: 800; }
+        .hero p { font-size: 1.05rem; max-width: 600px; margin: 0 auto 22px; color: #e0e0e0; }
+        .btn-cta { background-color: var(--accent); color: var(--white); padding: 12px 28px; text-decoration: none; border-radius: 30px; font-weight: 700; display: inline-block; }
+        
+        /* Catalogue */
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+        .filter-btn { background-color: var(--white); border: 1px solid var(--border); padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600; color: var(--primary); }
+        .filter-btn.active { background-color: var(--primary); color: var(--white); border-color: var(--primary); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+        .product-card { background-color: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; flex-direction: column; }
+        .product-img-box { position: relative; width: 100%; height: 240px; background-color: #eee; cursor: zoom-in; overflow: hidden; }
+        .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .product-img-box:hover .product-img { transform: scale(1.04); }
+        .zoom-hint { position: absolute; top: 8px; right: 8px; background: rgba(26,26,26,0.75); color: var(--white); padding: 4px 9px; border-radius: 14px; font-size: 0.75rem; font-weight: 600; pointer-events: none; }
+        .variant-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(26,26,26,0.82); color: var(--white); padding: 3px 10px; border-radius: 14px; font-size: 0.78rem; font-weight: 600; }
+        .variants-strip { display: flex; gap: 6px; padding: 8px 14px 0; overflow-x: auto; }
+        .variant-thumb { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
+        .variant-thumb.active { border-color: var(--accent); }
+        .product-info { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-cat { font-size: 0.75rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+        .product-title { font-size: 1.05rem; font-weight: 700; margin: 5px 0; }
+        .product-desc-preview { font-size: 0.85rem; color: #666; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .product-price { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; }
+        .size-select { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; background-color: var(--bg-light); }
+        .card-actions { display: flex; gap: 8px; }
+        .detail-btn { background-color: var(--bg-light); color: var(--primary); border: 1px solid var(--border); padding: 11px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+        .detail-btn:hover { background-color: #eceae4; }
+        .add-btn { flex: 1; background-color: var(--primary); color: var(--white); border: none; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        
+        /* Panier & Overlays */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 200; }
+        .cart-drawer { position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px; height: 100vh; background-color: var(--white); z-index: 300; transition: right 0.3s ease; display: flex; flex-direction: column; }
+        .cart-drawer.open { right: 0; }
+        .cart-header { padding: 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 18px; }
+        .cart-item { display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .cart-item-details { flex: 1; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+        .qty-btn { width: 26px; height: 26px; border: 1px solid var(--border); background: var(--bg-light); border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .cart-footer { padding: 18px; border-top: 1px solid var(--border); background-color: var(--bg-light); }
+        .customer-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 6px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 12px 0; }
+        .whatsapp-btn { width: 100%; background-color: var(--whatsapp); color: var(--white); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+
+        /* Modale Détails & Zoom Image (Lightbox) */
+        .detail-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 820px; max-height: 92vh; background: var(--white); border-radius: 14px; z-index: 350; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.35); }
+        .detail-modal.open { display: flex; }
+        .detail-body { display: grid; grid-template-columns: 1.15fr 1fr; overflow-y: auto; flex: 1; }
+        .detail-gallery { background: #f3f2ef; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .detail-main-img-wrap { position: relative; width: 100%; height: 360px; background: #fff; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-in; border: 1px solid var(--border); }
+        .detail-main-img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.25s ease; }
+        .detail-main-img-wrap.zoomed { cursor: zoom-out; }
+        .detail-main-img-wrap.zoomed .detail-main-img { transform: scale(1.85); }
+        .detail-thumbs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .detail-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid transparent; background: #fff; }
+        .detail-thumb.active { border-color: var(--accent); transform: scale(1.05); }
+        .detail-info-col { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+        .detail-variant-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .variant-pill { padding: 6px 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-light); cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .variant-pill.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        .detail-description-box { background: var(--bg-light); padding: 12px; border-radius: 8px; font-size: 0.92rem; color: #333; line-height: 1.5; }
+
+        /* Modale Administrateur */
+        .admin-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 650px; max-height: 92vh; background: var(--white); border-radius: 12px; z-index: 400; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .admin-modal.open { display: flex; }
+        .admin-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .admin-form { display: grid; gap: 10px; background: var(--bg-light); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .admin-form input, .admin-form select, .admin-form textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; }
+        .admin-btn { background: var(--accent); color: var(--white); border: none; padding: 10px 15px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+        .admin-btn-secondary { background: var(--primary); color: var(--white); border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+        .admin-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border); gap: 10px; }
+        .admin-list-item img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; }
+        .btn-del { background: var(--danger); color: var(--white); border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+        .btn-edit { background: #337ab7; color: var(--white); border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; margin-right: 5px; }
+        
+        /* Variantes & Sélection multiple de fichiers */
+        .variants-box { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: grid; gap: 10px; }
+        .multi-upload-zone { background: #f2efe9; border: 1px dashed var(--accent); border-radius: 6px; padding: 10px; }
+        .multi-upload-zone label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--primary); }
+        .variant-item-row { border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #fafafa; display: grid; gap: 6px; }
+        .variant-item-top { display: flex; gap: 8px; align-items: center; }
+        .variant-mini-preview { width: 42px; height: 42px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); flex-shrink: 0; }
+        .variant-item-bottom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+        /* Bloc Mot de passe intégré dans l'admin */
+        .password-section { background: #fff8e6; border: 1px solid #f0d78c; padding: 14px; border-radius: 8px; margin-top: 20px; }
+        .password-section h4 { color: #8a6d1b; margin-bottom: 10px; font-size: 0.95rem; }
+        .password-inputs { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+        .password-inputs input { padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; width: 100%; }
+
+        /* Rayons, défilement, zoom et couleur détectée */
+        .rayon-title { grid-column: 1/-1; font-size: 1.4rem; font-weight: 800; padding-bottom: 6px; border-bottom: 3px solid var(--accent); margin-top: 10px; }
+        .filters.rayons { margin-bottom: 14px; }
+        .filters.rayons .filter-btn { padding: 11px 24px; border-radius: 25px; font-size: 1.02rem; }
+        .filters.rayons .filter-btn.active { background-color: var(--accent); border-color: var(--accent); }
+        .detail-main-img-wrap { touch-action: pan-y; user-select: none; }
+        .detail-main-img-wrap.zoomed { cursor: grab; touch-action: none; }
+        .detail-main-img-wrap.zoomed .detail-main-img { transform: none; transition: none; }
+        .detail-main-img-wrap.pipette { cursor: crosshair; }
+        .detail-main-img { -webkit-user-drag: none; }
+        .nav-photo { position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(26,26,26,0.75); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; z-index: 2; }
+        .nav-photo.prec { left: 8px; } .nav-photo.suiv { right: 8px; }
+        .nav-photo:disabled { opacity: 0.25; cursor: default; }
+        .rang-photo { position: absolute; bottom: 8px; left: 8px; background: rgba(26,26,26,0.82); color: #fff; padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; pointer-events: none; z-index: 2; }
+        .couleur-detectee { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.92rem; }
+        .couleur-detectee i { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); flex: none; }
+        .couleur-detectee div { flex: 1; min-width: 130px; line-height: 1.35; }
+        .couleur-detectee small { color: #666; }
+        .publier { background: #eef6ee; border: 1px solid #a9cfae; padding: 14px; border-radius: 8px; margin: 20px 0 0; }
+        .publier ol { padding-left: 20px; margin-top: 10px; font-size: 0.9rem; }
+        :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+        /* Footer */
+        footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 35px 20px 25px; margin-top: 50px; }
+        .contact-box { background-color: rgba(255, 255, 255, 0.08); max-width: 550px; margin: 18px auto; padding: 16px; border-radius: 10px; }
+        .contact-box h4 { color: var(--accent); margin-bottom: 8px; }
+        .contact-box p { margin: 6px 0; font-size: 0.95rem; }
+        .contact-box a { color: var(--white); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--accent); }
+        .footer-links { margin: 15px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .footer-links a, .admin-trigger { color: #ccc; text-decoration: none; background: none; border: none; font-size: 0.95rem; cursor: pointer; }
+        .admin-trigger:hover { color: var(--accent); }
+
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--primary); color: var(--white); padding: 10px 22px; border-radius: 25px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 600; }
+        .toast.show { opacity: 1; }
+        @media (max-width: 720px) {
+            .detail-body { grid-template-columns: 1fr; }
+            .detail-main-img-wrap { height: 270px; }
+        }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.7rem; }
+            .search-bar { order: 3; max-width: 100%; width: 100%; }
+            .password-inputs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">Articles <span>&</span> Tendance</a>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher un habit, pagne, chaussure...">
+            </div>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 Panier <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>L'Élégance à Votre Portée</h1>
+        <p>Découvrez notre sélection exclusive d'habits tendance, pagnes authentiques et chaussures de qualité.</p>
+        <a href="#catalogue" class="btn-cta">Découvrir la collection</a>
+    </section>
+
+    <main class="container" id="catalogue">
+        <div class="filters rayons">
+            <button class="filter-btn active" onclick="filterRayon('Tous', this)">Tous</button>
+            <button class="filter-btn" onclick="filterRayon('Femmes', this)">Femmes</button>
+            <button class="filter-btn" onclick="filterRayon('Hommes', this)">Hommes</button>
+            <button class="filter-btn" onclick="filterRayon('Enfants', this)">Enfants</button>
+        </div>
+        <div class="filters categories">
+            <button class="filter-btn active" onclick="filterProducts('Tous', this)">Tous</button>
+            <button class="filter-btn" onclick="filterProducts('Habits', this)">Habits</button>
+            <button class="filter-btn" onclick="filterProducts('Chaussures', this)">Chaussures</button>
+            <button class="filter-btn" onclick="filterProducts('Pagnes', this)">Pagnes</button>
+            <button class="filter-btn" onclick="filterProducts('Accessoires', this)">Accessoires</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
+
+    <!-- Fenêtre Détails & Zoom de l'Article -->
+    <div class="detail-modal" id="detailModal">
+        <div class="cart-header">
+            <h3 id="detailModalHeaderTitle">Détails de l'article</h3>
+            <button class="close-btn" onclick="closeAllModals()">×</button>
+        </div>
+        <div class="detail-body" id="detailModalBody"></div>
+    </div>
+
+    <!-- Panier -->
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Votre Panier</h3>
+            <button class="close-btn" onclick="closeAllModals()">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="customer-form">
+                <input type="text" id="custName" placeholder="Votre nom complet *" required>
+                <input type="tel" id="custPhone" placeholder="Votre numéro de téléphone *" required>
+                <input type="text" id="custAddress" placeholder="Quartier / Ville de livraison *" required>
+            </div>
+            <div class="total-row">
+                <span>Total :</span>
+                <span id="cartTotal">0 FCFA</span>
+            </div>
+            <button class="whatsapp-btn" onclick="orderViaWhatsApp()">💬 Commander sur WhatsApp</button>
+        </div>
+    </aside>
+
+    <!-- Mot de passe administrateur -->
+    <div class="admin-modal" id="passModal" style="max-width:380px;">
+        <div class="cart-header">
+            <h3>🔒 Espace admin</h3>
+            <button class="close-btn" aria-label="Fermer" onclick="closeAllModals()">×</button>
+        </div>
+        <form class="admin-form" style="margin:15px;" onsubmit="checkPassword(event)">
+            <label for="passInput">Mot de passe administrateur</label>
+            <input type="password" id="passInput" autocomplete="current-password" required>
+            <button type="submit" class="admin-btn">Entrer</button>
+        </form>
+    </div>
+
+    <!-- Espace Administrateur -->
+    <div class="admin-modal" id="adminModal">
+        <div class="cart-header">
+            <h3>⚙️ Gestion de la Boutique</h3>
+            <button class="close-btn" onclick="closeAllModals()">×</button>
+        </div>
+        <div class="admin-body">
+            <!-- Formulaire Ajout / Modification Article -->
+            <form class="admin-form" id="productForm" onsubmit="saveProduct(event)">
+                <h4 id="formTitle">Ajouter un nouvel article</h4>
+                <input type="hidden" id="editId">
+                <input type="text" id="prodName" placeholder="Nom de l'article (ex: Robe Wax) *" required>
+                <select id="prodRayon" required aria-label="Rayon">
+                    <option value="">Rayon : pour qui ? *</option>
+                    <option>Femmes</option>
+                    <option>Hommes</option>
+                    <option>Enfants</option>
+                    <option>Femmes et Hommes</option>
+                </select>
+                <select id="prodCategory" required aria-label="Catégorie">
+                    <option value="Habits">Habits</option>
+                    <option value="Chaussures">Chaussures</option>
+                    <option value="Pagnes">Pagnes</option>
+                    <option value="Accessoires">Accessoires</option>
+                </select>
+                <input type="number" id="prodPrice" placeholder="Prix en FCFA (ex: 15000) *" required>
+                <input type="text" id="prodSizes" placeholder="Tailles ou pointures, séparées par virgule (ex: S, M, L ou 38, 39) *" required>
+                <textarea id="prodDesc" rows="2" placeholder="Détails de l'article : matière, coupe, qualité, conseils d'entretien... (optionnel)"></textarea>
+
+                <!-- Variantes (Couleurs et Motifs pour le même modèle) -->
+                <div class="variants-box">
+                    <div class="multi-upload-zone">
+                        <label for="bulkFilesInput">📸 Sélectionner plusieurs photos d'un coup (couleurs / motifs) :</label>
+                        <input type="file" id="bulkFilesInput" accept="image/*" multiple onchange="handleBulkFiles(event)">
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span style="font-size:0.88rem; font-weight:700;">Couleurs / Motifs de ce modèle :</span>
+                        <button type="button" class="admin-btn-secondary" onclick="addVariantField()">+ Ajouter une ligne</button>
+                    </div>
+                    <div id="variantsFields" style="display:grid; gap:8px;"></div>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="admin-btn" style="flex:1;">Enregistrer l'article</button>
+                    <button type="button" class="admin-btn-secondary" onclick="resetAdminForm()">Annuler</button>
+                </div>
+            </form>
+
+            <!-- Liste des articles -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <h4>Articles en rayon (<span id="adminCount">0</span>)</h4>
+            </div>
+            <div id="adminProductList"></div>
+
+            <!-- Publication -->
+            <div class="publier">
+                <h4>Publier pour tous les clients</h4>
+                <p id="etatPublication" style="font-size:0.9rem; margin:6px 0 10px;"></p>
+                <button type="button" class="admin-btn" onclick="telechargerSite()">Télécharger le site à publier</button>
+                <ol>
+                    <li>Le bouton prépare un seul fichier, index.html, avec vos articles et vos photos.</li>
+                    <li>Sur GitHub, ouvrez votre dépôt, puis « Add file » et « Upload files ».</li>
+                    <li>Envoyez ce fichier index.html : il remplace l'ancien. S'il s'appelle « index (1).html », renommez-le d'abord.</li>
+                    <li>Cliquez sur « Commit changes » et attendez quelques minutes.</li>
+                </ol>
+            </div>
+
+            <!-- Formulaire direct pour changer le mot de passe -->
+            <div class="password-section">
+                <h4>🔒 Changer le mot de passe administrateur</h4>
+                <div class="password-inputs">
+                    <input type="password" id="newPassInput" placeholder="Nouveau mot de passe (min. 4 car.)">
+                    <input type="password" id="confirmPassInput" placeholder="Confirmer le mot de passe">
+                    <button type="button" class="admin-btn" onclick="updateAdminPassword()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Action effectuée !</div>
+
+    <footer id="contact">
+        <h3>Articles & Tendance</h3>
+        <p style="color:#bbb; margin-top:5px;">La mode chic et accessible livrée chez vous.</p>
+        <div class="contact-box">
+            <h4>📞 Service Client & Commandes</h4>
+            <p><strong>MTN (Appels & WhatsApp) :</strong> <a href="tel:+2290197227162">01 97 22 71 62</a> | <a href="https://wa.me/2290197227162" target="_blank">WhatsApp</a></p>
+            <p><strong>Celtis (Appels uniquement) :</strong> <a href="tel:+2290144354909">01 44 35 49 09</a></p>
+            <p><strong>Livraison :</strong> gratuite à Porto-Novo, Adjarra et environs. Expédition partout ailleurs au Bénin, frais à la charge du client.</p>
+            <p><strong>Paiement :</strong> MTN MoMo, Celtis Cash</p>
+        </div>
+        <div class="footer-links">
+            <a href="#catalogue">Catalogue</a>
+            <a href="#contact">Contact</a>
+            <button class="admin-trigger" onclick="openAdmin()">⚙️ Admin</button>
+        </div>
+        <p style="font-size: 0.85rem; color: #888;">&copy; 2026 Articles & Tendance. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        const WHATSAPP_NUMBER = "2290197227162";
+        const RAYONS = ["Femmes", "Hommes", "Femmes et Hommes", "Enfants"];
+        const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const hexSur = h => /^#[0-9a-f]{6}$/i.test(h || "") ? h : "#cccccc";
+        const DEFAULT_PASSWORD = "admin2026";
+
+        function getAdminPassword() {
+            try {
+                return localStorage.getItem("at_admin_pass") || DEFAULT_PASSWORD;
+            } catch (e) {
+                return DEFAULT_PASSWORD;
+            }
+        }
+
+        function updateAdminPassword() {
+            const p1 = document.getElementById("newPassInput").value.trim();
+            const p2 = document.getElementById("confirmPassInput").value.trim();
+
+            if (p1.length < 4) {
+                showToast("Le nouveau mot de passe doit contenir au moins 4 caractères.");
+                return;
+            }
+            if (p1 !== p2) {
+                showToast("Les deux mots de passe ne correspondent pas.");
+                return;
+            }
+            try {
+                localStorage.setItem("at_admin_pass", p1);
+                document.getElementById("newPassInput").value = "";
+                document.getElementById("confirmPassInput").value = "";
+                showToast("Succès ! Votre nouveau mot de passe administrateur est enregistré.");
+                showToast("Mot de passe mis à jour !");
+            } catch (e) {
+                showToast("Impossible d'enregistrer dans le navigateur (mode navigation privée ?).");
+            }
+        }
+
+        /* ---------- Noms des couleurs ---------- */
+        // [nom, code, famille]
+        const COULEURS = [
+          ['Noir', '#141414', 'Noir'], ['Gris anthracite', '#3d4045', 'Gris'], ['Gris', '#85888c', 'Gris'], ['Gris clair', '#c3c5c8', 'Gris'],
+          ['Blanc', '#fafafa', 'Blanc'], ['Blanc cassé', '#f0ebdf', 'Blanc'], ['Beige', '#d9c3a0', 'Beige'], ['Camel', '#b98a55', 'Marron'],
+          ['Marron', '#734a2c', 'Marron'], ['Chocolat', '#432a1c', 'Marron'], ['Kaki', '#75704a', 'Vert'], ['Rouge', '#cc1f26', 'Rouge'],
+          ['Rouge vif', '#f0302c', 'Rouge'], ['Bordeaux', '#6d1427', 'Rouge'], ['Corail', '#f4745f', 'Orange'], ['Brique', '#a8452c', 'Orange'],
+          ['Orange', '#ef7a1a', 'Orange'], ['Moutarde', '#c9921c', 'Jaune'], ['Doré', '#d8ab4a', 'Jaune'], ['Jaune', '#f8cf2c', 'Jaune'],
+          ['Jaune pâle', '#f7e9a0', 'Jaune'], ['Vert anis', '#a8c83a', 'Vert'], ['Vert', '#2f9447', 'Vert'], ['Vert émeraude', '#0a7a58', 'Vert'],
+          ['Vert foncé', '#17452f', 'Vert'], ['Vert menthe', '#a6dcc2', 'Vert'], ['Turquoise', '#27b5b5', 'Bleu'], ['Bleu canard', '#0f5f70', 'Bleu'],
+          ['Bleu ciel', '#8cc3ea', 'Bleu'], ['Bleu', '#2f74cf', 'Bleu'], ['Bleu roi', '#1f3fb8', 'Bleu'], ['Bleu nuit', '#18224f', 'Bleu'],
+          ['Bleu jean', '#4c6a90', 'Bleu'], ['Violet', '#6c35a0', 'Violet'], ['Lilas', '#bda3dc', 'Violet'], ['Prune', '#54204f', 'Violet'],
+          ['Fuchsia', '#d61f7e', 'Rose'], ['Rose', '#ee7fa8', 'Rose'], ['Rose pâle', '#f6cdd6', 'Rose'], ['Vieux rose', '#c08088', 'Rose']
+        ];
+
+        const hexRgb = h => [1, 3, 5].map(i => parseInt(hexSur(h).slice(i, i + 2), 16));
+        const rgbHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+        function lab([r, g, b]) {
+          const l = [r, g, b].map(v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; });
+          const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+          const x = f((l[0] * .4124 + l[1] * .3576 + l[2] * .1805) / .95047), y = f(l[0] * .2126 + l[1] * .7152 + l[2] * .0722), z = f((l[0] * .0193 + l[1] * .1192 + l[2] * .9505) / 1.08883);
+          return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+        }
+        // La luminosité compte moins que la teinte : une ombre ne change pas le nom.
+        const ecart = (a, b) => Math.sqrt(.55 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+        const COULEURS_LAB = COULEURS.map(c => lab(hexRgb(c[1])));
+        function nommer(hex) {
+          const l = lab(hexRgb(hex));
+          let k = 0, d = 1e9;
+          COULEURS_LAB.forEach((c, i) => { const e = ecart(l, c); if (e < d) { d = e; k = i; } });
+          return { nom: COULEURS[k][0], hex, famille: COULEURS[k][2] };
+        }
+
+        /* ---------- Détection de la couleur sur une photo ---------- */
+        function chargerImage(src) {
+          return new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => non(new Error('image')); i.src = src; });
+        }
+        function pixels(img, taille) {
+          const w0 = img.naturalWidth || 600, h0 = img.naturalHeight || 750, e = taille / Math.max(w0, h0);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w0 * e)); c.height = Math.max(1, Math.round(h0 * e));
+          const x = c.getContext('2d', { willReadFrequently: true });
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          return { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+        }
+        // Renvoie les couleurs principales de l'article, la plus présente d'abord.
+        function detecter(img) {
+          // On lit un point sur six : les couleurs d'un motif ne se mélangent pas.
+          const { d, w, h } = pixels(img, 540), pts = [], bord = [];
+          for (let y = 0; y < h; y += 6) for (let x = 0; x < w; x += 6) {
+            const i = (y * w + x) * 4, rgb = [d[i], d[i + 1], d[i + 2]], l = lab(rgb);
+            const p = Math.exp(-(((x / w - .5) / .32) ** 2 + ((y / h - .5) / .36) ** 2) / 2);
+            pts.push({ rgb, l, p });
+            if ((x < w * .07 || x > w * .93) && y < h * .8 || y < h * .05) bord.push(l);
+          }
+          // Fond : la ou les teintes qui dominent sur les bords de la photo.
+          const fonds = [];
+          let reste = bord;
+          for (let n = 0; n < 2 && reste.length > bord.length * .3; n++) {
+            let mieux = null, max = 0;
+            for (let i = 0; i < reste.length; i += Math.ceil(reste.length / 40)) {
+              const s = reste.filter(b => ecart(b, reste[i]) < 9).length;
+              if (s > max) { max = s; mieux = reste[i]; }
+            }
+            if (max < bord.length * .25) break;
+            fonds.push(mieux); reste = reste.filter(b => ecart(b, mieux) >= 9);
+          }
+          const total = pts.reduce((s, p) => s + p.p, 0);
+          let art = pts.filter(p => !fonds.some(f => ecart(f, p.l) < 11));
+          if (art.reduce((s, p) => s + p.p, 0) < total * .05) art = pts; // article de la même couleur que le fond
+          // Regroupement des teintes proches
+          const k = [];
+          for (let n = 0; n < 6; n++) {
+            let m = art[0], v = -1;
+            for (const p of art) { const e = k.length ? Math.min(...k.map(c => ecart(c, p.l))) * p.p : p.p; if (e > v) { v = e; m = p; } }
+            k.push(m.l);
+          }
+          let g;
+          for (let t = 0; t < 8; t++) {
+            g = k.map(() => ({ p: 0, l: [0, 0, 0], c: [0, 0, 0] }));
+            for (const q of art) {
+              let b = 0, e = 1e9; k.forEach((c, i) => { const z = ecart(c, q.l); if (z < e) { e = z; b = i; } });
+              g[b].p += q.p; for (let j = 0; j < 3; j++) { g[b].l[j] += q.l[j] * q.p; g[b].c[j] += q.rgb[j] * q.p; }
+            }
+            g.forEach((o, i) => { if (o.p) k[i] = o.l.map(v => v / o.p); });
+          }
+          const somme = g.reduce((s, o) => s + o.p, 0), noms = {};
+          g.filter(o => o.p).sort((a, b) => b.p - a.p).forEach(o => {
+            const c = nommer(rgbHex(o.c.map(v => v / o.p)));
+            if (noms[c.nom]) noms[c.nom].part += o.p / somme; else noms[c.nom] = { ...c, part: o.p / somme };
+          });
+          const r = Object.values(noms).sort((a, b) => b.part - a.part);
+          return r.filter((c, i) => i === 0 || c.part > .08).slice(0, 4);
+        }
+        // Couleur moyenne autour d'un point (x et y entre 0 et 1)
+        function couleurAuPoint(img, x, y) {
+          const { d, w, h } = pixels(img, 500), cx = Math.round(x * w), cy = Math.round(y * h), s = [0, 0, 0]; let n = 0;
+          for (let j = cy - 4; j <= cy + 4; j++) for (let i = cx - 4; i <= cx + 4; i++) if (i >= 0 && j >= 0 && i < w && j < h) {
+            const q = (j * w + i) * 4; s[0] += d[q]; s[1] += d[q + 1]; s[2] += d[q + 2]; n++;
+          }
+          return n ? nommer(rgbHex(s.map(v => v / n))) : null;
+        }
+
+
+        function createPlaceholderSVG(label, bgColor) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450"><rect width="600" height="450" fill="${bgColor}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold">${esc(label)}</text></svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg).replace(/'/g, "%27");
+        }
+
+        /* DEBUT ARTICLES */
+        const defaultProducts = [
+            {
+                id: 1,
+                rayon: "Femmes",
+                name: "Robe Chic Wax Moderne",
+                category: "Habits",
+                price: 15000,
+                sizes: ["S", "M", "L", "XL"],
+                description: "Robe cintrée en tissu Wax 100% coton aux finitions soignées. Coupe élégante adaptée aux cérémonies comme aux sorties habillées.",
+                variants: [
+                    { label: "Motif Or & Marron", img: createPlaceholderSVG("Robe Wax Or", "#8c5e35") },
+                    { label: "Motif Bleu Royal", img: createPlaceholderSVG("Robe Wax Bleu", "#1e4d8c") },
+                    { label: "Motif Bordeaux", img: createPlaceholderSVG("Robe Wax Bordeaux", "#8c1e35") }
+                ]
+            },
+            {
+                id: 2,
+                rayon: "Hommes",
+                name: "Ensemble Chemise & Pantalon Lin",
+                category: "Habits",
+                price: 18500,
+                sizes: ["M", "L", "XL", "XXL"],
+                description: "Ensemble deux pièces léger et respirant en lin mélangé. Confort optimal pour le climat tropical avec une tenue impeccable.",
+                variants: [
+                    { label: "Bleu Ardoise", img: createPlaceholderSVG("Ensemble Bleu", "#4a5d6e") },
+                    { label: "Beige Sable", img: createPlaceholderSVG("Ensemble Beige", "#b59b7c") }
+                ]
+            },
+            {
+                id: 3,
+                rayon: "Femmes et Hommes",
+                name: "Pagne Hollandais Super Wax (6 yards)",
+                category: "Pagnes",
+                price: 25000,
+                sizes: ["6 Yards", "3 Yards"],
+                description: "Véritable pagne Super Wax aux couleurs éclatantes et résistantes au lavage. Tissu souple et facile à coudre.",
+                variants: [
+                    { label: "Motif Rouge", img: createPlaceholderSVG("Super Wax Rouge", "#a83246") },
+                    { label: "Motif Vert", img: createPlaceholderSVG("Super Wax Vert", "#1f7a5c") }
+                ]
+            },
+            {
+                id: 4,
+                rayon: "Femmes et Hommes",
+                name: "Pagne Woodin Authentique",
+                category: "Pagnes",
+                price: 16000,
+                sizes: ["6 Yards", "4 Yards"],
+                description: "Pagne Woodin original au tissage dense et motifs contemporains. Idéal pour tenues traditionnelles ou modernes.",
+                variants: [
+                    { label: "Vert Forêt", img: createPlaceholderSVG("Pagne Woodin Vert", "#2e6f40") }
+                ]
+            },
+            {
+                id: 5,
+                rayon: "Hommes",
+                name: "Mocassins Cuir Élégance",
+                category: "Chaussures",
+                price: 22000,
+                sizes: ["40", "41", "42", "43", "44"],
+                description: "Mocassins souples avec semelle intérieure rembourrée et antidérapante pour un confort durable toute la journée.",
+                variants: [
+                    { label: "Marron", img: createPlaceholderSVG("Mocassins Marron", "#3b2f2f") },
+                    { label: "Noir", img: createPlaceholderSVG("Mocassins Noirs", "#1c1c1c") }
+                ]
+            },
+            {
+                id: 6,
+                rayon: "Femmes",
+                name: "Sandales Talons Carrés",
+                category: "Chaussures",
+                price: 14000,
+                sizes: ["37", "38", "39", "40", "41"],
+                description: "Sandales stables à talon carré moyen (5 cm) avec bride ajustable à la cheville.",
+                variants: [
+                    { label: "Doré", img: createPlaceholderSVG("Sandales Dorées", "#b8860b") }
+                ]
+            },
+            {
+                id: 7,
+                rayon: "Femmes",
+                name: "Sac à Main Cuir Synthétique",
+                category: "Accessoires",
+                price: 12500,
+                sizes: ["Taille Unique"],
+                description: "Sac structuré avec bandoulière amovible, fermeture éclair sécurisée et poches intérieures.",
+                variants: [
+                    { label: "Camel", img: createPlaceholderSVG("Sac Camel", "#5c4033") },
+                    { label: "Noir", img: createPlaceholderSVG("Sac Noir", "#262626") }
+                ]
+            },
+            {
+                id: 8,
+                rayon: "Femmes",
+                name: "Montre Classique Dorée",
+                category: "Accessoires",
+                price: 10000,
+                sizes: ["Taille Unique"],
+                description: "Montre analogique élégante avec bracelet ajustable en acier inoxydable doré.",
+                variants: [
+                    { label: "Doré Classique", img: createPlaceholderSVG("Montre Dorée", "#997a2d") }
+                ]
+            }
+        ];
+        /* FIN ARTICLES */
+
+        function normalizeProducts(list) {
+            return list.map(p => {
+                if (!p.variants || !Array.isArray(p.variants) || p.variants.length === 0) {
+                    return {
+                        ...p,
+                        description: p.description || "",
+                        variants: [{ label: "Standard", img: p.img || createPlaceholderSVG(p.name, "#666666") }]
+                    };
+                }
+                return { ...p, description: p.description || "" };
+            });
+        }
+
+        let products = normalizeProducts(defaultProducts);
+        let activeVariantByProduct = {};
+        let cart = [];
+        let currentCategory = "Tous";
+        let currentRayon = "Tous";
+
+        // Les articles modifiés restent sur cet appareil jusqu'à la publication
+        const base = new Promise(ok => {
+            try {
+                const q = indexedDB.open("at_boutique", 1);
+                q.onupgradeneeded = () => q.result.createObjectStore("b");
+                q.onsuccess = () => ok(q.result);
+                q.onerror = () => ok(null);
+            } catch (e) { ok(null); }
+        });
+
+        async function saveToStorage() {
+            const b = await base;
+            if (!b) return showToast("Cet appareil ne peut pas garder vos changements. Téléchargez le site avant de fermer la page.");
+            const t = b.transaction("b", "readwrite");
+            t.objectStore("b").put(products, "articles");
+            t.onabort = () => showToast("Mémoire pleine : utilisez moins de photos.");
+        }
+
+        async function loadFromStorage() {
+            const b = await base;
+            let liste = b && await new Promise(ok => {
+                const q = b.transaction("b").objectStore("b").get("articles");
+                q.onsuccess = () => ok(q.result);
+                q.onerror = () => ok(null);
+            });
+            // Articles enregistrés avec l'ancienne version du site
+            if (!liste) try { liste = JSON.parse(localStorage.getItem("at_products")); } catch (e) {}
+            if (Array.isArray(liste)) { products = normalizeProducts(liste); renderProducts(); }
+        }
+
+        // Tailles du modèle choisi (ou celles de l'article si le modèle n'en a pas de propres)
+        function sizeOptionsOf(p, idx, garder) {
+            const v = p.variants[idx] || p.variants[0];
+            return (v.sizes && v.sizes.length ? v.sizes : p.sizes).map(t => `<option value="${esc(t)}" ${t === garder ? "selected" : ""}>${esc(t)}</option>`).join("");
+        }
+
+        function switchVariant(productId, variantIndex) {
+            activeVariantByProduct[productId] = variantIndex;
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const variant = product.variants[variantIndex];
+
+            const imgEl = document.getElementById(`card-img-${productId}`);
+            const tagEl = document.getElementById(`card-tag-${productId}`);
+            if (imgEl) imgEl.src = variant.img;
+            if (tagEl) tagEl.textContent = variant.label;
+            for (const t of ["size-", "detail-size-"]) {
+                const sel = document.getElementById(t + productId);
+                if (sel) sel.innerHTML = sizeOptionsOf(product, variantIndex, sel.value);
+            }
+
+            document.querySelectorAll(`.v-thumb-${productId}`).forEach((el, idx) => {
+                el.classList.toggle("active", idx === variantIndex);
+            });
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById("productsGrid");
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            grid.innerHTML = "";
+
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === "Tous" || p.category === currentCategory;
+                const matchVariant = p.variants.some(v => v.label.toLowerCase().includes(search));
+                const matchDesc = (p.description || "").toLowerCase().includes(search);
+                const matchSearch = p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || matchVariant || matchDesc;
+                const matchRayon = currentRayon === "Tous" || p.rayon === currentRayon || (p.rayon === "Femmes et Hommes" && currentRayon !== "Enfants");
+                return matchCat && matchSearch && matchRayon;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#666;">Aucun article ici pour le moment.</p>`;
+                return;
+            }
+
+            // En mode « Tous », les articles sont regroupés par rayon
+            const ordre = r => { const i = RAYONS.indexOf(r); return i < 0 ? RAYONS.length : i; };
+            if (currentRayon === "Tous") filtered.sort((a, b) => ordre(a.rayon) - ordre(b.rayon));
+            let titre = null, html = "";
+
+            filtered.forEach(p => {
+                if (currentRayon === "Tous" && titre !== ordre(p.rayon)) {
+                    titre = ordre(p.rayon);
+                    html += `<h2 class="rayon-title">${RAYONS[titre] || "Autres articles"}</h2>`;
+                }
+                const activeIdx = activeVariantByProduct[p.id] || 0;
+                const activeVar = p.variants[activeIdx] || p.variants[0];
+                const sizeOptions = sizeOptionsOf(p, activeIdx);
+                const fallbackImg = createPlaceholderSVG(p.name, "#777777");
+
+                const thumbsHtml = p.variants.length > 1
+                    ? `<div class="variants-strip">
+                        ${p.variants.map((v, idx) => `
+                            <img src="${esc(v.img)}" title="${esc(v.label)}" alt="${esc(v.label)}"
+                                 class="variant-thumb v-thumb-${p.id} ${idx === activeIdx ? 'active' : ''}"
+                                 onclick="switchVariant(${p.id}, ${idx})">
+                        `).join("")}
+                       </div>`
+                    : "";
+
+                html += `
+                    <div class="product-card">
+                        <div class="product-img-box" onclick="openProductDetail(${p.id})" title="Cliquer pour agrandir et voir les détails">
+                            <img id="card-img-${p.id}" src="${esc(activeVar.img)}" alt="${esc(p.name)}" class="product-img" onerror="this.src='${fallbackImg}'">
+                            <span class="zoom-hint">🔍 Voir détails</span>
+                            ${p.variants.length > 1 ? `<span id="card-tag-${p.id}" class="variant-tag">${esc(activeVar.label)}</span>` : ""}
+                        </div>
+                        ${thumbsHtml}
+                        <div class="product-info">
+                            <div>
+                                <div class="product-cat">${esc(p.category)}</div>
+                                <h3 class="product-title">${esc(p.name)}</h3>
+                                ${p.description ? `<p class="product-desc-preview">${esc(p.description)}</p>` : ""}
+                                <div class="product-price">${Number(p.price).toLocaleString('fr-FR')} FCFA</div>
+                            </div>
+                            <div>
+                                <select id="size-${p.id}" class="size-select">${sizeOptions}</select>
+                                <div class="card-actions">
+                                    <button type="button" class="detail-btn" onclick="openProductDetail(${p.id})" title="Voir l'image en grand et les détails">👁️ Détails</button>
+                                    <button type="button" class="add-btn" onclick="addToCart(${p.id})">+ Panier</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        /* Fenêtre Détails & Zoom Image */
+        function openProductDetail(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            const activeIdx = activeVariantByProduct[p.id] || 0;
+            const activeVar = p.variants[activeIdx] || p.variants[0];
+            const sizeOptions = sizeOptionsOf(p, activeIdx);
+            const fallbackImg = createPlaceholderSVG(p.name, "#777777");
+
+            closeAllModals();
+            document.getElementById("detailModalHeaderTitle").textContent = p.name;
+
+            const thumbsHtml = p.variants.map((v, idx) => `
+                <img src="${esc(v.img)}" alt="${esc(v.label)}" title="${esc(v.label)}"
+                     class="detail-thumb d-thumb-${p.id} ${idx === activeIdx ? 'active' : ''}"
+                     onclick="selectDetailVariant(${p.id}, ${idx})">
+            `).join("");
+
+            const pillsHtml = p.variants.length > 1 ? `
+                <div>
+                    <label style="font-size:0.85rem; font-weight:700; color:#444;">Couleur / Motif sélectionné :</label>
+                    <div class="detail-variant-pills">
+                        ${p.variants.map((v, idx) => `
+                            <button type="button" class="variant-pill d-pill-${p.id} ${idx === activeIdx ? 'active' : ''}"
+                                    onclick="selectDetailVariant(${p.id}, ${idx})">${esc(v.label)}</button>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            document.getElementById("detailModalBody").innerHTML = `
+                <div class="detail-gallery">
+                    <div class="detail-main-img-wrap" id="detailZoomWrap">
+                        ${p.variants.length > 1 ? `<button type="button" class="nav-photo prec" id="photoPrec" aria-label="Modèle précédent" onclick="stepDetail(-1)">‹</button>
+                        <button type="button" class="nav-photo suiv" id="photoSuiv" aria-label="Modèle suivant" onclick="stepDetail(1)">›</button>` : ""}
+                        <span class="rang-photo" id="rangPhoto"></span>
+                        <img id="detailMainImg" src="${esc(activeVar.img)}" alt="${esc(p.name)}" class="detail-main-img" onerror="this.src='${fallbackImg}'">
+                    </div>
+                    <small style="color:#666;">💡 Touchez l'image pour zoomer, glissez pour voir les autres modèles</small>
+                    ${p.variants.length > 1 ? `<div class="detail-thumbs">${thumbsHtml}</div>` : ""}
+                </div>
+                <div class="detail-info-col">
+                    <div style="display:grid; gap:10px;">
+                        <span class="product-cat">${esc(p.category)}</span>
+                        <h2 style="font-size:1.35rem; line-height:1.3;">${esc(p.name)}</h2>
+                        <div style="font-size:1.4rem; font-weight:800; color:var(--accent);">${Number(p.price).toLocaleString('fr-FR')} FCFA</div>
+                        <div class="detail-description-box">
+                            <strong>Description & Détails :</strong><br>
+                            ${p.description ? esc(p.description) : "Article de qualité supérieure disponible chez Articles & Tendance. Contactez-nous sur WhatsApp pour toute question supplémentaire."}
+                        </div>
+                        ${pillsHtml}
+                        <div class="couleur-detectee" aria-live="polite">
+                            <i id="couleurPastille"></i>
+                            <div><strong id="couleurNom"></strong><br><small id="couleurInfo"></small></div>
+                            <button type="button" class="detail-btn" id="pipetteBtn" onclick="modePipette(!pipette)">Lire une couleur</button>
+                        </div>
+                        <div>
+                            <label for="detail-size-${p.id}" style="font-size:0.85rem; font-weight:700; color:#444; display:block; margin-bottom:4px;">Choisir la taille / option :</label>
+                            <select id="detail-size-${p.id}" class="size-select" style="margin-bottom:0;">${sizeOptions}</select>
+                        </div>
+                    </div>
+                    <button type="button" class="add-btn" style="padding:14px; font-size:1rem;" onclick="addToCartFromDetail(${p.id})">🛒 Ajouter au panier</button>
+                </div>
+            `;
+
+            detailId = p.id;
+            brancherZoom(document.getElementById("detailZoomWrap"));
+            majDetail(p.variants[activeIdx] ? activeIdx : 0);
+            document.getElementById("detailModal").classList.add("open");
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function selectDetailVariant(productId, variantIndex) {
+            switchVariant(productId, variantIndex);
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const variant = product.variants[variantIndex];
+
+            const detailImg = document.getElementById("detailMainImg");
+            const zoomWrap = document.getElementById("detailZoomWrap");
+            if (zoomWrap) zoomer(1);
+            if (detailImg) detailImg.src = variant.img;
+
+            document.querySelectorAll(`.d-thumb-${productId}`).forEach((el, idx) => {
+                el.classList.toggle("active", idx === variantIndex);
+            });
+            document.querySelectorAll(`.d-pill-${productId}`).forEach((el, idx) => {
+                el.classList.toggle("active", idx === variantIndex);
+            });
+            majDetail(variantIndex);
+        }
+
+        /* Défilement entre modèles, zoom et lecture de la couleur */
+        let detailId = null, detailIdx = 0, pipette = false, zoom = { s: 1, x: 0, y: 0 };
+
+        function stepDetail(pas) {
+            const p = products.find(x => x.id === detailId);
+            const i = detailIdx + pas;
+            if (p && p.variants[i]) selectDetailVariant(detailId, i);
+        }
+
+        function majDetail(idx) {
+            const p = products.find(x => x.id === detailId), n = p.variants.length;
+            detailIdx = idx;
+            modePipette(false);
+            document.getElementById("rangPhoto").textContent = n > 1 ? `Modèle ${idx + 1} sur ${n}` : "";
+            document.getElementById("rangPhoto").hidden = n < 2;
+            if (n > 1) {
+                document.getElementById("photoPrec").disabled = idx === 0;
+                document.getElementById("photoSuiv").disabled = idx === n - 1;
+            }
+            montrerCouleur("Lecture de la couleur…", "#cccccc", "");
+            couleurDe(p.variants[idx]).then(c => {
+                if (detailId !== p.id || detailIdx !== idx) return;
+                if (!c.length) return montrerCouleur(p.variants[idx].label, "#cccccc", "Couleur non lisible sur cette photo");
+                montrerCouleur(c[0].nom, c[0].hex, c.length > 1 ? "Aussi : " + c.slice(1).map(x => x.nom.toLowerCase()).join(", ") : "Couleur détectée");
+            });
+        }
+
+        function montrerCouleur(nom, hex, info) {
+            document.getElementById("couleurPastille").style.background = hex;
+            document.getElementById("couleurNom").textContent = nom;
+            document.getElementById("couleurInfo").textContent = info;
+        }
+
+        // Couleurs principales d'un modèle, la plus présente d'abord
+        async function couleurDe(v) {
+            const fond = v.img.startsWith("data:image/svg") && decodeURIComponent(v.img).match(/<rect[^>]*fill="(#[0-9a-f]{6})"/i);
+            if (fond) return [nommer(fond[1])];
+            try { return detecter(await chargerImage(v.img)); } catch (e) { return []; }
+        }
+
+        function modePipette(actif) {
+            pipette = actif;
+            document.getElementById("pipetteBtn").textContent = actif ? "Touchez la photo" : "Lire une couleur";
+            document.getElementById("detailZoomWrap").classList.toggle("pipette", actif);
+            if (actif) document.getElementById("detailZoomWrap").scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+
+        function lirePoint(X, Y) {
+            const e = document.getElementById("detailMainImg"), b = e.getBoundingClientRect();
+            const x = (X - b.left) / b.width, y = (Y - b.top) / b.height;
+            if (x < 0 || y < 0 || x > 1 || y > 1) return;
+            try { const c = couleurAuPoint(e, x, y); if (c) montrerCouleur(c.nom, c.hex, "Couleur au point touché"); }
+            catch (err) { showToast("Cette photo ne peut pas être analysée."); }
+            modePipette(false);
+        }
+
+        function zoomer(s, X, Y) {
+            const w = document.getElementById("detailZoomWrap"), b = w.getBoundingClientRect();
+            s = Math.max(1, Math.min(5, s));
+            const cx = (X ?? b.left + b.width / 2) - b.left - b.width / 2, cy = (Y ?? b.top + b.height / 2) - b.top - b.height / 2;
+            zoom.x = cx - (cx - zoom.x) * s / zoom.s;
+            zoom.y = cy - (cy - zoom.y) * s / zoom.s;
+            zoom.s = s;
+            poserZoom();
+        }
+
+        function poserZoom() {
+            const w = document.getElementById("detailZoomWrap"), e = document.getElementById("detailMainImg");
+            const mx = w.clientWidth * (zoom.s - 1) / 2, my = w.clientHeight * (zoom.s - 1) / 2;
+            zoom.x = Math.max(-mx, Math.min(mx, zoom.x));
+            zoom.y = Math.max(-my, Math.min(my, zoom.y));
+            w.classList.toggle("zoomed", zoom.s > 1);
+            e.style.transform = zoom.s > 1 ? `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` : "";
+        }
+
+        function brancherZoom(w) {
+            zoom = { s: 1, x: 0, y: 0 };
+            const doigts = new Map();
+            let pince = 0, debut = null, bouge = 0, multi = false;
+            w.addEventListener("dragstart", e => e.preventDefault());
+            w.addEventListener("wheel", e => { e.preventDefault(); zoomer(zoom.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+            w.addEventListener("pointerdown", e => {
+                if (e.target.closest("button")) return;
+                doigts.set(e.pointerId, [e.clientX, e.clientY]);
+                try { w.setPointerCapture(e.pointerId); } catch (err) {}
+                pince = 0;
+                if (doigts.size === 1) { debut = [e.clientX, e.clientY]; bouge = 0; multi = false; } else multi = true;
+            });
+            w.addEventListener("pointermove", e => {
+                const p = doigts.get(e.pointerId);
+                if (!p) return;
+                const dx = e.clientX - p[0], dy = e.clientY - p[1];
+                bouge += Math.abs(dx) + Math.abs(dy);
+                doigts.set(e.pointerId, [e.clientX, e.clientY]);
+                if (doigts.size === 2) {
+                    const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+                    if (pince) zoomer(zoom.s * d / pince, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+                    pince = d;
+                } else if (zoom.s > 1) { zoom.x += dx; zoom.y += dy; poserZoom(); }
+            });
+            const fin = e => {
+                if (!doigts.delete(e.pointerId)) return;
+                pince = 0;
+                if (doigts.size || multi || e.type === "pointercancel") return;
+                const dx = e.clientX - debut[0], dy = e.clientY - debut[1];
+                if (bouge < 12) return pipette ? lirePoint(e.clientX, e.clientY) : zoomer(zoom.s > 1 ? 1 : 2.5, e.clientX, e.clientY);
+                if (zoom.s === 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepDetail(dx < 0 ? 1 : -1);
+            };
+            w.addEventListener("pointerup", fin);
+            w.addEventListener("pointercancel", fin);
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") closeAllModals();
+            if (!document.getElementById("detailModal").classList.contains("open") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+            if (e.key === "ArrowLeft") stepDetail(-1);
+            if (e.key === "ArrowRight") stepDetail(1);
+        });
+
+        function addToCartFromDetail(id) {
+            const detailSizeEl = document.getElementById(`detail-size-${id}`);
+            const cardSizeEl = document.getElementById(`size-${id}`);
+            if (detailSizeEl && cardSizeEl) {
+                cardSizeEl.value = detailSizeEl.value;
+            }
+            addToCart(id);
+            closeAllModals();
+        }
+
+        function filterRayon(rayon, btn) {
+            currentRayon = rayon;
+            document.querySelectorAll(".rayons .filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderProducts();
+        }
+
+        function filterProducts(category, btn) {
+            currentCategory = category;
+            document.querySelectorAll(".categories .filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderProducts();
+        }
+
+        document.getElementById("searchInput").addEventListener("input", renderProducts);
+
+        /* Gestion Panier */
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const activeIdx = activeVariantByProduct[id] || 0;
+            const variant = product.variants[activeIdx] || product.variants[0];
+            const size = document.getElementById(`size-${id}`).value;
+            const existing = cart.find(item => item.id === id && item.size === size && item.variant === variant.label);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                const ligne = {
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    img: variant.img,
+                    variant: variant.label,
+                    hasMultiple: product.variants.length > 1,
+                    size,
+                    rayon: product.rayon || "",
+                    qty: 1
+                };
+                cart.push(ligne);
+                couleurDe(variant).then(c => { ligne.couleur = c.length ? c[0].nom : ""; });
+            }
+
+            updateCartUI();
+            showToast("Article ajouté au panier !");
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById("cartItems");
+            const countEl = document.getElementById("cartCount");
+            const totalEl = document.getElementById("cartTotal");
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+            countEl.textContent = totalQty;
+            totalEl.textContent = `${totalPrice.toLocaleString('fr-FR')} FCFA`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#777; margin-top:40px;">Votre panier est vide.</p>`;
+                return;
+            }
+
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="cart-item">
+                    <img src="${esc(item.img)}" alt="${esc(item.name)}">
+                    <div class="cart-item-details">
+                        <strong>${esc(item.name)}</strong>
+                        ${item.hasMultiple ? `<div style="font-size:0.85rem; color:#444;">Couleur / Motif : ${esc(item.variant)}</div>` : ""}
+                        <div style="font-size:0.85rem; color:#666;">Taille/Option : ${esc(item.size)}</div>
+                        <div style="font-weight:700; color:var(--accent);">${(item.price * item.qty).toLocaleString('fr-FR')} FCFA</div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function toggleCart() {
+            closeAllModals();
+            document.getElementById("cartDrawer").classList.add("open");
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function closeAllModals() {
+            document.getElementById("cartDrawer").classList.remove("open");
+            document.getElementById("adminModal").classList.remove("open");
+            document.getElementById("detailModal").classList.remove("open");
+            document.getElementById("passModal").classList.remove("open");
+            document.getElementById("overlay").style.display = "none";
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            clearTimeout(showToast.t);
+            showToast.t = setTimeout(() => toast.classList.remove("show"), 3500);
+        }
+
+        function orderViaWhatsApp() {
+            if (cart.length === 0) {
+                showToast("Votre panier est vide !");
+                return;
+            }
+
+            const name = document.getElementById("custName").value.trim();
+            const phone = document.getElementById("custPhone").value.trim();
+            const address = document.getElementById("custAddress").value.trim();
+
+            if (!name || !phone || !address) {
+                showToast("Veuillez remplir votre nom, téléphone et adresse de livraison.");
+                return;
+            }
+
+            let message = `*NOUVELLE COMMANDE - ARTICLES & TENDANCE*\n\n`;
+            message += `👤 *Client :* ${name}\n`;
+            message += `📞 *Téléphone :* ${phone}\n`;
+            message += `📍 *Livraison :* ${address}\n\n`;
+            message += `🛍️ *Articles commandés :*\n`;
+
+            let total = 0;
+            cart.forEach(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                const variantText = item.hasMultiple ? ` - ${item.variant}` : "";
+                const details = [item.rayon, item.size, item.couleur && `couleur détectée : ${item.couleur}`].filter(Boolean).join(", ");
+                message += `• ${item.name}${variantText} (${details}) x${item.qty} = ${sub.toLocaleString('fr-FR')} FCFA\n`;
+            });
+
+            message += `\n💰 *TOTAL : ${total.toLocaleString('fr-FR')} FCFA*`;
+
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            const lien = document.createElement("a");
+            lien.href = url; lien.target = "_blank"; lien.rel = "noopener";
+            document.body.appendChild(lien); lien.click(); lien.remove();
+        }
+
+        /* Gestion Espace Administrateur */
+        function openAdmin() {
+            closeAllModals();
+            document.getElementById("passInput").value = "";
+            document.getElementById("passModal").classList.add("open");
+            document.getElementById("overlay").style.display = "block";
+            document.getElementById("passInput").focus();
+        }
+
+        function checkPassword(e) {
+            e.preventDefault();
+            if (document.getElementById("passInput").value !== getAdminPassword()) return showToast("Mot de passe incorrect !");
+            closeAllModals();
+            resetAdminForm();
+            renderAdminList();
+            document.getElementById("adminModal").classList.add("open");
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        const maxDim = 800;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", 0.82));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleBulkFiles(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const container = document.getElementById("variantsFields");
+            if (container.children.length === 1) {
+                const firstRow = container.children[0];
+                const isEmpty = !firstRow.querySelector(".v-label").value.trim() &&
+                                !firstRow.querySelector(".v-url").value.trim() &&
+                                !firstRow.querySelector(".v-saved-img").value;
+                if (isEmpty) container.innerHTML = "";
+            }
+
+            const startCount = container.children.length;
+            for (let i = 0; i < files.length; i++) {
+                const dataUrl = await compressImageFile(files[i]);
+                const vues = await couleurDe({ img: dataUrl });
+                addVariantField(vues.length ? vues[0].nom : `Motif / Couleur ${startCount + i + 1}`, dataUrl);
+            }
+            event.target.value = "";
+            showToast(`${files.length} photo(s) ajoutée(s). Vérifiez les noms des couleurs.`);
+        }
+
+        function addVariantField(label = "", img = "", sizes = []) {
+            const container = document.getElementById("variantsFields");
+            const row = document.createElement("div");
+            row.className = "variant-item-row";
+            const previewSrc = img || createPlaceholderSVG("Aperçu", "#888888");
+
+            row.innerHTML = `
+                <div class="variant-item-top">
+                    <img src="${esc(previewSrc)}" class="variant-mini-preview" alt="Aperçu">
+                    <input type="text" class="v-label" placeholder="Nom couleur ou motif (ex: Rouge, Motif 1) *" value="${esc(label)}" required>
+                    <button type="button" class="btn-del" onclick="removeVariantField(this)" title="Retirer">×</button>
+                </div>
+                <div class="variant-item-bottom">
+                    <input type="text" class="v-url" placeholder="Lien URL de la photo (optionnel)" value="${esc(img.startsWith('data:') ? '' : img)}" style="flex:1; min-width:150px;">
+                    <input type="file" class="v-file" accept="image/*" style="flex:1; min-width:150px;">
+                    <input type="text" class="v-sizes" placeholder="Tailles de ce modèle, si différentes (ex: 38, 40)" value="${esc((sizes || []).join(", "))}" style="flex:1 1 100%;">
+                    <input type="hidden" class="v-saved-img" value="${esc(img)}">
+                </div>
+            `;
+
+            const fileInput = row.querySelector(".v-file");
+            const urlInput = row.querySelector(".v-url");
+            const previewImg = row.querySelector(".variant-mini-preview");
+
+            fileInput.addEventListener("change", async (e) => {
+                if (e.target.files[0]) {
+                    const compressed = await compressImageFile(e.target.files[0]);
+                    previewImg.src = compressed;
+                    row.querySelector(".v-saved-img").value = compressed;
+                    const champ = row.querySelector(".v-label"), vues = await couleurDe({ img: compressed });
+                    if (!champ.value.trim() && vues.length) champ.value = vues[0].nom;
+                }
+            });
+
+            urlInput.addEventListener("input", (e) => {
+                if (e.target.value.trim()) previewImg.src = e.target.value.trim();
+            });
+
+            container.appendChild(row);
+        }
+
+        function removeVariantField(btn) {
+            const container = document.getElementById("variantsFields");
+            if (container.children.length <= 1) {
+                showToast("Il faut au moins une couleur ou un motif.");
+                return;
+            }
+            btn.closest(".variant-item-row").remove();
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById("adminProductList");
+            document.getElementById("adminCount").textContent = products.length;
+            etatPublication();
+            list.innerHTML = products.map(p => `
+                <div class="admin-list-item">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <img src="${esc(p.variants[0].img)}" alt="${esc(p.name)}">
+                        <div>
+                            <strong>${esc(p.name)}</strong><br>
+                            <small>${esc(p.rayon || "Rayon à choisir")}, ${esc(p.category)} - ${Number(p.price).toLocaleString('fr-FR')} FCFA (${p.variants.length} variante${p.variants.length > 1 ? 's' : ''})</small>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn-edit" onclick="editProduct(${p.id})">Modifier</button>
+                        <button class="btn-del" onclick="deleteProduct(${p.id}, this)">Supprimer</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById("editId").value;
+            const name = document.getElementById("prodName").value.trim();
+            const category = document.getElementById("prodCategory").value;
+            const rayon = document.getElementById("prodRayon").value;
+            const price = Number(document.getElementById("prodPrice").value);
+            const sizes = document.getElementById("prodSizes").value.split(",").map(s => s.trim()).filter(Boolean);
+            const description = document.getElementById("prodDesc").value.trim();
+
+            const rows = document.querySelectorAll("#variantsFields .variant-item-row");
+            const variants = [];
+
+            for (const row of rows) {
+                const label = row.querySelector(".v-label").value.trim() || "Standard";
+                const urlInput = row.querySelector(".v-url").value.trim();
+                const fileInput = row.querySelector(".v-file").files[0];
+                const savedImg = row.querySelector(".v-saved-img").value;
+
+                let imgData = "";
+                if (fileInput) {
+                    imgData = await compressImageFile(fileInput);
+                } else if (urlInput) {
+                    imgData = urlInput;
+                } else if (savedImg) {
+                    imgData = savedImg;
+                } else {
+                    imgData = createPlaceholderSVG(label, "#555555");
+                }
+                const propres = row.querySelector(".v-sizes").value.split(",").map(t => t.trim()).filter(Boolean);
+                variants.push(propres.length ? { label, img: imgData, sizes: propres } : { label, img: imgData });
+            }
+
+            if (id) {
+                const index = products.findIndex(p => p.id == id);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name, rayon, category, price, sizes, description, variants
+                    };
+                    activeVariantByProduct[id] = 0;
+                }
+                showToast("Article modifié !");
+            } else {
+                const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.unshift({
+                    id: newId,
+                    name, rayon, category, price, sizes, description, variants
+                });
+                showToast("Article ajouté !");
+            }
+
+            saveToStorage();
+            renderProducts();
+            renderAdminList();
+            resetAdminForm();
+        }
+
+        function editProduct(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById("formTitle").textContent = "Modifier l'article";
+            document.getElementById("editId").value = p.id;
+            document.getElementById("prodName").value = p.name;
+            document.getElementById("prodCategory").value = p.category;
+            document.getElementById("prodRayon").value = p.rayon || "";
+            document.getElementById("prodPrice").value = p.price;
+            document.getElementById("prodSizes").value = p.sizes.join(", ");
+            document.getElementById("prodDesc").value = p.description || "";
+
+            const container = document.getElementById("variantsFields");
+            container.innerHTML = "";
+            p.variants.forEach(v => addVariantField(v.label, v.img, v.sizes));
+            document.querySelector("#adminModal .admin-body").scrollTop = 0;
+        }
+
+        function deleteProduct(id, btn) {
+            if (!btn.dataset.sur) {
+                btn.dataset.sur = "1";
+                btn.textContent = "Confirmer";
+                setTimeout(() => { delete btn.dataset.sur; btn.textContent = "Supprimer"; }, 4000);
+                return;
+            }
+            products = products.filter(p => p.id !== id);
+            saveToStorage();
+            renderProducts();
+            renderAdminList();
+            showToast("Article supprimé.");
+        }
+
+        function resetAdminForm() {
+            document.getElementById("productForm").reset();
+            document.getElementById("editId").value = "";
+            document.getElementById("formTitle").textContent = "Ajouter un nouvel article";
+            const container = document.getElementById("variantsFields");
+            container.innerHTML = "";
+            addVariantField();
+        }
+
+        function etatPublication() {
+            const change = JSON.stringify(products) !== JSON.stringify(normalizeProducts(defaultProducts));
+            document.getElementById("etatPublication").textContent = change
+                ? "Vos changements sont enregistrés sur cet appareil, mais les clients ne les voient pas encore."
+                : "Le site publié est à jour.";
+        }
+
+        // Reprend le code de cette page et y place les articles actuels
+        async function telechargerSite() {
+            const dansClaude = !!(window.claude && window.claude.use);
+            try {
+                const rep = await fetch(dansClaude ? "modele.txt" : location.pathname, { cache: "no-store" });
+                if (!rep.ok) throw new Error("lecture");
+                const source = await rep.text(), debut = "/* DEBUT" + " ARTICLES */", fin = "/* FIN" + " ARTICLES */";
+                const a = source.indexOf(debut), b = source.indexOf(fin);
+                if (a < 0 || b < a) throw new Error("repères");
+                const liste = JSON.stringify(products, null, 1).replace(/</g, "\\u003c");
+                const page = source.slice(0, a + debut.length) + "\n        const defaultProducts = " + liste + ";\n        " + source.slice(b);
+                const fichier = new Blob([page], { type: "text/html" });
+                if (fichier.size > 24e6) return showToast("Trop de photos pour un seul fichier (limite GitHub : 25 Mo). Retirez-en quelques-unes.");
+                if (dansClaude) {
+                    const d = await window.claude.use("downloads");
+                    if (!d) throw new Error("téléchargement");
+                    await d.save({ filename: "index.html", data: fichier });
+                } else {
+                    const lien = document.createElement("a");
+                    lien.href = URL.createObjectURL(fichier);
+                    lien.download = "index.html";
+                    lien.click();
+                }
+                showToast("Fichier index.html prêt. Envoyez-le sur GitHub.");
+            } catch (e) {
+                showToast(e && e.code === "declined" ? "Téléchargement annulé." : "Téléchargement impossible ici. Ouvrez l'admin depuis votre site en ligne.");
+            }
+        }
+
+        renderProducts();
+        updateCartUI();
+        loadFromStorage();
+    </script>
+</body>
+</html>
