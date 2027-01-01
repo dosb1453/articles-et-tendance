@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--encre:#14183a;--doux:#5b6080;--trait:#d9dce8;--gris:#eceef2;--bleu:#1c2f8f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--encre);background:#fff;font:16px/1.5 'Rethink Sans',system-ui,sans-serif}
+main,header div{max-width:820px;margin:auto;padding-inline:16px}
+header{background:var(--bleu);color:#fff;padding-block:22px}header a{color:#fff}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1}h2{font-size:24px;line-height:1.2;margin-bottom:14px}
+section{padding-block:28px;border-bottom:1px solid var(--trait)}
+label{display:block;font-weight:600}label small,.aide{font-weight:400;color:var(--doux);font-size:15px;display:block}
+input:not([type=checkbox],[type=color],[type=file]),select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;border:1px solid #8a8fa8;border-radius:6px;background:#fff;font:inherit;color:inherit}
+.champs{display:grid;gap:16px}@media(min-width:620px){.deux{grid-template-columns:1fr 1fr}.tout{grid-column:1/-1}}
+button,.b{font:inherit;font-weight:600;min-height:46px;padding:8px 18px;border-radius:23px;border:0;background:var(--gris);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.fort{background:var(--encre);color:#fff}.rouge{background:none;color:#b3131b;text-decoration:underline;padding-inline:8px}
+:focus-visible,.b:focus-within{outline:3px solid #ff7a00;outline-offset:2px}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.art{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding-block:10px;border-top:1px solid var(--trait)}
+.art img{width:64px;height:80px;object-fit:cover;background:var(--gris)}.art p{color:var(--doux);font-size:15px}
+.modele{display:grid;grid-template-columns:110px 1fr;gap:14px;padding-block:16px;border-top:1px solid var(--trait)}
+.modele img{width:110px;height:138px;object-fit:cover;background:var(--gris);cursor:crosshair}
+.teinte{display:flex;gap:8px;align-items:end}.teinte input[type=color]{width:50px;height:46px;padding:3px;border:1px solid #8a8fa8;border-radius:6px;background:#fff;flex:none}
+.teinte label{flex:1}
+.choix{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.choix button{min-height:44px;min-width:46px;padding:4px 10px;border-radius:6px;border:1px solid #8a8fa8;background:#fff}
+.choix [aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+#message{position:fixed;inset:0 0 auto;z-index:3;background:#ffc629;font-weight:600;padding:12px 16px;text-align:center}
+ol{padding-left:22px;display:grid;gap:8px;margin:14px 0 0}
+#fichiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#fichiers a{padding:9px 14px;border:1px solid #8a8fa8;border-radius:6px;color:inherit;font-size:15px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<p id="message" role="status" hidden></p>
+<header><div><h1>Espace admin</h1><p>Vos changements restent sur cet appareil jusqu’à la publication sur GitHub. <a href="index.html#apercu">Voir le résultat</a></p></div></header>
+<main>
+
+<section id="liste">
+  <h2>Articles <span id="nb"></span></h2>
+  <button type="button" class="fort" id="nouveau">Ajouter un article</button>
+  <button type="button" id="oterEx">Retirer les exemples</button>
+  <div id="articles" style="margin-top:18px"></div>
+</section>
+
+<section id="edition" hidden>
+  <h2 id="eTitre"></h2>
+  <div class="champs deux">
+    <label class="tout">Nom de l’article<input id="aNom" maxlength="80"></label>
+    <label>Rayon<select id="aRayon"></select></label>
+    <label>Type<select id="aType"></select></label>
+    <label>Prix<small>Laissez vide pour « Prix sur demande »</small><input id="aPrix" type="number" min="0" inputmode="numeric"></label>
+    <label>Description<small>Matière, coupe, détails</small><input id="aTexte" maxlength="300"></label>
+    <label class="tout"><input type="checkbox" id="aEpuise">Article épuisé</label>
+  </div>
+  <h3 style="margin-top:24px">Modèles</h3>
+  <p class="aide">Une photo par modèle. La couleur est détectée toute seule ; si elle est fausse, touchez le vêtement sur la photo ou corrigez-la.</p>
+  <div class="barre"><label class="b fort">Ajouter des photos<input id="photos" type="file" accept="image/*" multiple></label></div>
+  <div id="modeles" style="margin-top:16px"></div>
+  <div class="barre"><button type="button" class="fort" id="garder">Enregistrer l’article</button><button type="button" id="annuler">Annuler</button></div>
+</section>
+
+<section id="infos">
+  <h2>Ma boutique</h2>
+  <div class="champs deux">
+    <label>Nom<input id="bNom"></label>
+    <label>Numéro WhatsApp<small>Avec l’indicatif du pays, sans + ni espace</small><input id="bTel" inputmode="tel" placeholder="22901XXXXXXXX"></label>
+    <label class="tout">Numéros d’appel<small>Opérateur et numéro avec +229, séparés par une virgule</small><input id="bAppels"></label>
+    <label class="tout">Phrase d’accueil<input id="bSlogan"></label>
+    <label>Livraison et paiement<small>Ville, délais, moyens de paiement</small><input id="bLivraison"></label>
+    <label>Monnaie<small>Affichée après les prix</small><input id="bDevise"></label>
+  </div>
+</section>
+
+<section id="sauvegarde">
+  <h2>Sauvegarde</h2>
+  <p>Un seul fichier avec vos articles et leurs photos, à garder ou à ouvrir sur un autre appareil.</p>
+  <div class="barre"><button type="button" id="exporter">Télécharger la sauvegarde</button><label class="b">Ouvrir une sauvegarde<input id="importer" type="file" accept=".json,application/json"></label></div>
+</section>
+
+<section id="publier">
+  <h2>Publier sur GitHub</h2>
+  <p id="etat"></p>
+  <p id="essai" hidden>Ici, vous êtes dans l’aperçu : la publication se fait depuis votre site GitHub. Téléchargez la sauvegarde, puis ouvrez-la dans l’espace admin de votre site, ou envoyez-la à Claude dans la conversation.</p>
+  <div class="barre"><button type="button" class="fort" id="telecharger">Télécharger les fichiers</button></div>
+  <p class="aide" id="secours" hidden style="margin-top:14px">S’il manque un fichier dans vos téléchargements, touchez-le ici :</p>
+  <div id="fichiers"></div>
+  <ol>
+    <li>Téléchargez les fichiers. Si le téléphone demande d’autoriser plusieurs téléchargements, acceptez.</li>
+    <li>Sur GitHub, ouvrez votre dépôt, puis « Add file » et « Upload files ».</li>
+    <li>Choisissez catalogue.js et toutes les nouvelles photos, sans changer leurs noms. Si le téléphone a nommé le fichier « catalogue (1).js », renommez-le catalogue.js.</li>
+    <li>Touchez « Commit changes ». Le site se met à jour après quelques minutes.</li>
+  </ol>
+  <div class="barre"><button type="button" class="rouge" id="reprendre">Abandonner mes changements et reprendre le site publié</button></div>
+</section>
+</main>
+
+<script src="commun.js"></script>
+<script src="catalogue.js"></script>
+<script>
+{
+try { localStorage.setItem('gestion', '1'); } catch {}
+const $ = i => document.getElementById(i), copie = o => JSON.parse(JSON.stringify(o));
+const publie = window.CATALOGUE || { boutique: {}, articles: [] };
+let cat = copie(publie), local = {}, art = null, minuteur;
+// « local » garde les photos pas encore publiées : nom du fichier vers contenu
+
+const GRILLES = {
+  Vêtements: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'Taille unique'],
+  VêtementsEnfants: ['3 mois', '6 mois', '12 mois', '18 mois', '2 ans', '4 ans', '6 ans', '8 ans', '10 ans', '12 ans', '14 ans'],
+  Chaussures: Array.from({ length: 12 }, (_, i) => String(35 + i)),
+  ChaussuresEnfants: Array.from({ length: 20 }, (_, i) => String(18 + i)),
+  Pagnes: ['2 yards', '4 yards', '6 yards', '12 yards'],
+  Accessoires: ['S', 'M', 'L', 'Taille unique']
+};
+function dire(t) { $('message').textContent = t; $('message').hidden = false; clearTimeout(minuteur); minuteur = setTimeout(() => { $('message').hidden = true; }, 6000); }
+
+/* Brouillon enregistré sur l'appareil */
+const base = new Promise(ok => { try { const r = indexedDB.open('articles-et-tendance', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } });
+async function lire() { const b = await base; return b && new Promise(ok => { const r = b.transaction('b').objectStore('b').get('brouillon'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
+async function sauver() {
+  const b = await base; if (!b) return dire('Cet appareil ne peut pas garder le brouillon. Téléchargez les fichiers avant de fermer la page.');
+  const t = b.transaction('b', 'readwrite'); t.objectStore('b').put({ cat, local }, 'brouillon');
+  return new Promise(ok => { t.oncomplete = () => ok(true); t.onerror = t.onabort = () => { ok(false); dire('Mémoire de l’appareil pleine. Téléchargez les fichiers et publiez avant de continuer.'); }; });
+}
+const refs = c => new Set(c.articles.flatMap(a => a.modeles.map(m => m.photo)));
+const voir = p => local[p] || adresse(p);
+
+/* Liste */
+function tout() {
+  $('nb').textContent = '(' + cat.articles.length + ')';
+  $('oterEx').hidden = !cat.articles.some(a => a.exemple);
+  $('articles').innerHTML = cat.articles.map(a => `<div class="art"><img src="${esc(voir(a.modeles[0]?.photo))}" alt=""><div><b>${esc(a.nom)}</b><p>${esc(RAYONS.find(r => r.id === a.rayon)?.nom)}, ${esc(a.type.toLowerCase())}${a.exemple ? ' (exemple)' : ''}${a.epuise ? ' (épuisé)' : ''}<br>${prixTexte(a.prix, cat.boutique.devise)}, ${a.modeles.length} modèle${a.modeles.length > 1 ? 's' : ''}</p></div><div><button type="button" data-m="${esc(a.id)}">Modifier</button><br><button type="button" class="rouge" data-s="${esc(a.id)}">Supprimer</button></div></div>`).join('') || '<p>Aucun article. Commencez par « Ajouter un article ».</p>';
+  const n = nouvelles().length, change = JSON.stringify(cat) !== JSON.stringify(publie);
+  $('etat').textContent = change ? `À publier : catalogue.js${n ? ` et ${n} nouvelle${n > 1 ? 's' : ''} photo${n > 1 ? 's' : ''}` : ''}.` : 'Tout est à jour, rien à publier.';
+  $('telecharger').disabled = !change; $('telecharger').style.opacity = change ? 1 : .4;
+}
+const nouvelles = () => { const p = refs(publie); return [...refs(cat)].filter(f => local[f] && !p.has(f)); };
+$('articles').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m) return editer(cat.articles.find(a => a.id === b.dataset.m));
+  if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sur; b.textContent = 'Supprimer'; } }, 4000); return; }
+  cat.articles = cat.articles.filter(a => a.id !== b.dataset.s); menage(); sauver(); tout();
+};
+$('oterEx').onclick = () => { cat.articles = cat.articles.filter(a => !a.exemple); sauver(); tout(); dire('Exemples retirés.'); };
+function menage() { const r = refs(cat); for (const f in local) if (!r.has(f)) delete local[f]; }
+
+/* Édition */
+$('aRayon').innerHTML = RAYONS.map(r => `<option value="${r.id}">${r.nom}</option>`).join('');
+$('aType').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
+function editer(a) {
+  art = a ? copie(a) : { id: 'a' + Date.now().toString(36), nom: '', rayon: 'femmes', type: 'Vêtements', prix: '', description: '', modeles: [] };
+  $('eTitre').textContent = a ? 'Modifier l’article' : 'Nouvel article';
+  $('aNom').value = art.nom; $('aRayon').value = art.rayon; $('aType').value = art.type; $('aPrix').value = art.prix || ''; $('aTexte').value = art.description || ''; $('aEpuise').checked = !!art.epuise;
+  $('edition').hidden = false; $('liste').hidden = $('infos').hidden = $('sauvegarde').hidden = $('publier').hidden = true; modeles(); scrollTo(0, 0);
+}
+function fermer() { art = null; $('edition').hidden = true; $('liste').hidden = $('infos').hidden = $('sauvegarde').hidden = $('publier').hidden = false; tout(); scrollTo(0, 0); }
+const grille = m => [...new Set([...(GRILLES[$('aType').value + ($('aRayon').value === 'enfants' ? 'Enfants' : '')] || GRILLES[$('aType').value]), ...m.tailles])];
+function modeles() {
+  $('modeles').innerHTML = art.modeles.map((m, i) => `<div class="modele" data-i="${i}"><div><img src="${esc(voir(m.photo))}" alt="Modèle ${i + 1}"><button type="button" class="rouge" data-oter>Retirer</button></div>
+  <div><div class="teinte"><input type="color" value="${hexSur(m.couleur?.hex)}" aria-label="Couleur"><label>Couleur<input data-nom value="${esc(m.couleur?.nom)}"></label></div>
+  <b style="display:block;margin-top:12px">${$('aType').value === 'Chaussures' ? 'Pointures' : 'Tailles'} en stock</b><div class="choix">${grille(m).map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${m.tailles.includes(t)}">${esc(t)}</button>`).join('')}</div>
+  ${art.modeles.length > 1 && !i ? '<button type="button" data-meme style="margin-top:10px">Mêmes tailles pour tous les modèles</button>' : ''}</div></div>`).join('') || '<p class="aide">Aucune photo pour le moment.</p>';
+}
+$('aType').onchange = $('aRayon').onchange = modeles;
+$('modeles').onclick = e => {
+  const d = e.target.closest('.modele'); if (!d) return; const m = art.modeles[+d.dataset.i], b = e.target.closest('button');
+  if (e.target.tagName === 'IMG') {
+    const im = e.target, r = im.getBoundingClientRect(), k = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    try { const c = couleurAuPoint(im, (e.clientX - r.left + (w - r.width) / 2) / w, (e.clientY - r.top + (h - r.height) / 2) / h); if (c) { m.couleur = { nom: c.nom, hex: c.hex }; modeles(); } } catch { dire('Cette photo ne peut pas être analysée. Écrivez la couleur vous-même.'); }
+    return;
+  }
+  if (!b) return;
+  if ('oter' in b.dataset) { art.modeles.splice(+d.dataset.i, 1); modeles(); }
+  else if ('meme' in b.dataset) { art.modeles.forEach(x => { x.tailles = [...m.tailles]; }); modeles(); dire('Tailles copiées sur tous les modèles.'); }
+  else if (b.dataset.t) { const ordre = grille(m), s = new Set(m.tailles); s.has(b.dataset.t) ? s.delete(b.dataset.t) : s.add(b.dataset.t); m.tailles = ordre.filter(t => s.has(t)); b.setAttribute('aria-pressed', s.has(b.dataset.t)); }
+};
+$('modeles').oninput = e => {
+  const d = e.target.closest('.modele'), m = art.modeles[+d.dataset.i], n = d.querySelector('[data-nom]'), c = d.querySelector('[type=color]');
+  if (e.target === c) n.value = nommer(c.value).nom;
+  m.couleur = { nom: n.value.trim(), hex: c.value };
+};
+const lireFichier = f => new Promise((ok, non) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = non; r.readAsDataURL(f); });
+$('photos').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ''; const cible = art; let rates = 0;
+  for (const [i, f] of fs.entries()) {
+    dire(`Préparation de la photo ${i + 1} sur ${fs.length}…`);
+    try {
+      const im = await chargerImage(await lireFichier(f)), k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      const nom = `photo-${Date.now().toString(36)}-${i + 1}.jpg`, url = c.toDataURL('image/jpeg', .82), v = detecter(im)[0];
+      if (art !== cible) return;
+      local[nom] = url;
+      art.modeles.push({ photo: nom, couleur: { nom: v.nom, hex: v.hex }, tailles: [...(art.modeles.at(-1)?.tailles || [])] });
+      modeles();
+    } catch { rates++; }
+  }
+  dire(rates ? `${rates} photo(s) illisible(s). Essayez en JPG ou PNG.` : 'Photos ajoutées. Vérifiez les couleurs et cochez les tailles.');
+};
+$('garder').onclick = async () => {
+  Object.assign(art, { nom: $('aNom').value.trim(), rayon: $('aRayon').value, type: $('aType').value, prix: Math.max(0, +$('aPrix').value || 0), description: $('aTexte').value.trim(), epuise: $('aEpuise').checked });
+  if (!art.nom) { dire('Donnez un nom à l’article.'); return $('aNom').focus(); }
+  if (!art.modeles.length) return dire('Ajoutez au moins une photo.');
+  if (!art.epuise) delete art.epuise;
+  // un exemple modifié avec de vraies photos n'est plus un exemple
+  if (art.exemple && !art.modeles.some(m => m.photo.startsWith('demo:'))) delete art.exemple;
+  const i = cat.articles.findIndex(a => a.id === art.id); if (i < 0) cat.articles.unshift(art); else cat.articles[i] = art;
+  menage(); const ok = await sauver(); fermer(); if (ok) dire('Article enregistré sur cet appareil. Pensez à publier.');
+};
+$('annuler').onclick = () => { menage(); fermer(); };
+$('nouveau').onclick = () => editer();
+
+/* Boutique */
+const champs = { bNom: 'nom', bTel: 'telephone', bAppels: 'appels', bSlogan: 'slogan', bLivraison: 'livraison', bDevise: 'devise' };
+const remplir = () => { for (const i in champs) $(i).value = cat.boutique[champs[i]] || ''; };
+for (const i in champs) $(i).onchange = () => { cat.boutique[champs[i]] = i === 'bTel' ? $(i).value.replace(/\D/g, '').replace(/^00/, '') : $(i).value.trim(); remplir(); sauver(); tout(); };
+
+/* Publication */
+const fichier = (nom, blob) => { const a = document.createElement('a'); a.download = nom; a.textContent = nom; a.href = URL.createObjectURL(blob); return a; };
+function enBlob(u) { const b = atob(u.split(',')[1]); return new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/jpeg' }); }
+$('telecharger').onclick = async () => {
+  const l = [fichier('catalogue.js', new Blob(['window.CATALOGUE = ' + JSON.stringify(cat, null, 2) + ';\n'], { type: 'text/javascript' })), ...nouvelles().map(n => fichier(n, enBlob(local[n])))];
+  $('fichiers').replaceChildren(...l); $('secours').hidden = false;
+  for (const a of l) { a.click(); await new Promise(r => setTimeout(r, 500)); }
+  dire(`${l.length} fichier${l.length > 1 ? 's' : ''} à envoyer sur GitHub.`);
+};
+/* Sauvegarde complète. Dans l'aperçu Claude, l'enregistrement passe par son outil de téléchargement. */
+const dansClaude = !!window.claude?.use;
+if (dansClaude) { $('essai').hidden = false; $('etat').hidden = $('telecharger').hidden = true; document.querySelector('#publier ol').hidden = true; }
+$('exporter').onclick = async () => {
+  const donnees = JSON.stringify({ format: 'articles-et-tendance', cat, local }), nom = 'sauvegarde-boutique.json';
+  if (!dansClaude) { fichier(nom, new Blob([donnees], { type: 'application/json' })).click(); return dire('Sauvegarde téléchargée.'); }
+  try { const d = await window.claude.use('downloads'); if (!d) throw 0; await d.save({ filename: nom, data: donnees }); dire('Sauvegarde enregistrée.'); }
+  catch (e) { dire(e?.code === 'declined' ? 'Enregistrement annulé.' : 'L’enregistrement n’est pas possible ici. Ouvrez la page dans un navigateur, sur claude.ai.'); }
+};
+$('importer').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (s.format !== 'articles-et-tendance' || !Array.isArray(s.cat?.articles) || !s.cat.articles.every(a => a.id && Array.isArray(a.modeles) && a.modeles.every(m => m.photo && Array.isArray(m.tailles)))) throw 0;
+    cat = s.cat; cat.boutique ??= {}; local = Object.fromEntries(Object.entries(s.local || {}).filter(([n, u]) => /^photo-[\w-]+\.jpg$/.test(n) && String(u).startsWith('data:image/jpeg;base64,')));
+    await sauver(); remplir(); tout(); dire('Sauvegarde ouverte.');
+  } catch { dire('Ce fichier n’est pas une sauvegarde de la boutique.'); }
+};
+$('reprendre').onclick = e => {
+  const b = e.currentTarget; if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Toucher encore pour tout abandonner'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Abandonner mes changements et reprendre le site publié'; }, 4000); return; }
+  cat = copie(publie); local = {}; sauver(); remplir(); tout(); dire('Vous repartez du site publié.');
+};
+
+lire().then(b => {
+  if (b?.cat) { cat = b.cat; local = b.local || {}; for (const k of ['telephone', 'appels']) if (!cat.boutique[k] && publie.boutique[k]) cat.boutique[k] = publie.boutique[k]; const p = refs(publie); if (JSON.stringify(cat) === JSON.stringify(publie)) for (const f in local) if (p.has(f)) delete local[f]; }
+  remplir(); tout();
+});
+}
+</script>
+</body>
+</html>
